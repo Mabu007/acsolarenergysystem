@@ -245,3 +245,7 @@ img{display:block;max-width:100%}
   .floating-contact{right:12px;bottom:12px;padding:10px 11px 10px 13px}
   .lightbox{padding:40px 12px}.lightbox-prev{left:10px;top:auto;bottom:18px}.lightbox-next{right:10px;top:auto;bottom:18px}.lightbox-close{top:12px;right:13px}
 }
+
+img.image-failed{visibility:hidden}
+.gallery-strip{grid-template-columns:repeat(6,minmax(110px,1fr));overflow-x:auto;scrollbar-width:thin;scrollbar-color:#a5b19f transparent}
+.gallery-thumb{scroll-snap-align:start}
