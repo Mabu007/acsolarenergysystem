@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  // Add the approved AC Solar MP4 URL here when the original clip is available.
+  // Add the approved Acs Solar MP4 URL here when the original clip is available.
   // Leave blank to use the project photograph poster as a fallback.
   const HERO_VIDEO_URL = "";
   const CONTACT_WHATSAPP = "";
@@ -123,7 +123,7 @@
     currentImage = (index + galleryButtons.length) % galleryButtons.length;
     const selected = galleryButtons[currentImage];
     lightboxImage.src = selected.dataset.full;
-    lightboxImage.alt = selected.querySelector("img")?.alt || "AC Solar project photograph";
+    lightboxImage.alt = selected.querySelector("img")?.alt || "Acs Solar project photograph";
     if (lightboxCount) {
       lightboxCount.textContent =
         String(currentImage + 1).padStart(2, "0") + " / " +
@@ -173,7 +173,7 @@
 
     const data = new FormData(form);
     const details = [
-      "Hello AC Solar Energy Systems, I'd like to enquire about a solar energy system.",
+      "Hello Acs Solar & Energy Systems, I'd like to enquire about a solar energy system.",
       "",
       "Name: " + (data.get("name") || ""),
       "Phone: " + (data.get("phone") || ""),
@@ -198,11 +198,11 @@
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: "AC Solar Energy Systems enquiry", text: details });
+        await navigator.share({ title: "Acs Solar & Energy Systems enquiry", text: details });
         if (formNote) formNote.textContent = "Your enquiry has been shared.";
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(details);
-        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to AC Solar Energy Systems.";
+        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to Acs Solar & Energy Systems.";
       } else {
         const helper = document.createElement("textarea");
         helper.value = details;
@@ -212,11 +212,11 @@
         helper.select();
         document.execCommand("copy");
         helper.remove();
-        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to AC Solar Energy Systems.";
+        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to Acs Solar & Energy Systems.";
       }
     } catch (error) {
       if (error.name !== "AbortError" && formNote) {
-        formNote.textContent = "Your enquiry is ready. Copy the details and share them with AC Solar Energy Systems.";
+        formNote.textContent = "Your enquiry is ready. Copy the details and share them with Acs Solar & Energy Systems.";
       }
     }
   });
