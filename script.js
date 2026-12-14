@@ -1,10 +1,28 @@
 (() => {
   "use strict";
 
-  // Add the company's real destination before launch. Keep both blank until confirmed.
-  // WhatsApp uses digits only, including the country code (for example: 27XXXXXXXXX).
+  // Add the approved AC Solar MP4 URL here when the original clip is available.
+  // Leave blank to use the project photograph poster as a fallback.
+  const HERO_VIDEO_URL = "";
   const CONTACT_WHATSAPP = "";
   const CONTACT_EMAIL = "";
+
+  const heroVideo = document.getElementById("hero-video");
+
+  if (heroVideo && HERO_VIDEO_URL.trim()) {
+    heroVideo.src = HERO_VIDEO_URL.trim();
+    heroVideo.addEventListener("playing", () => heroVideo.classList.add("is-playing"), { once: true });
+    heroVideo.addEventListener("error", () => {
+      heroVideo.classList.remove("is-playing");
+      heroVideo.removeAttribute("src");
+    }, { once: true });
+    const playAttempt = heroVideo.play();
+    if (playAttempt && typeof playAttempt.catch === "function") {
+      playAttempt.catch(() => {
+        // Browsers can block autoplay; the poster remains visible as a fallback.
+      });
+    }
+  }
 
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".primary-nav");
@@ -34,9 +52,8 @@
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Reveal selected content as it enters the viewport.
   const revealTargets = document.querySelectorAll(
-    ".statement-grid, .statement-foot, .service-row, .field-image, .field-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .priorities-heading, .priority-option, .faq-intro, .faq-item, .contact-side, .quote-form"
+    ".intro-grid, .intro-foot, .service-row, .feature-image, .feature-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .priorities-heading, .priority-option, .faq-intro, .faq-item, .contact-side, .quote-form"
   );
 
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -75,7 +92,6 @@
       if (propertyField && selected.toLowerCase().includes("business")) {
         propertyField.value = "A business";
       }
-
       if (priorityFeedback) {
         priorityFeedback.textContent = "Added to your enquiry. Complete the form below to continue.";
       }
@@ -84,7 +100,6 @@
     });
   });
 
-  // Keep a graceful fallback if a project photograph is unavailable.
   document.querySelectorAll("img").forEach((image) => {
     image.addEventListener("error", () => {
       image.classList.add("image-failed");
@@ -93,7 +108,7 @@
     }, { once: true });
   });
 
-  // Gallery lightbox with keyboard and button navigation.
+  // Project lightbox with keyboard and button navigation.
   const galleryButtons = Array.from(document.querySelectorAll("[data-full]"));
   const lightbox = document.getElementById("lightbox");
   const lightboxImage = document.getElementById("lightbox-image");
@@ -133,9 +148,7 @@
     if (lightboxImage) lightboxImage.removeAttribute("src");
   };
 
-  galleryButtons.forEach((button, index) => {
-    button.addEventListener("click", () => openLightbox(index));
-  });
+  galleryButtons.forEach((button, index) => button.addEventListener("click", () => openLightbox(index)));
   closeButton?.addEventListener("click", closeLightbox);
   previousButton?.addEventListener("click", () => showImage(currentImage - 1));
   nextButton?.addEventListener("click", () => showImage(currentImage + 1));
@@ -150,7 +163,7 @@
     if (event.key === "ArrowRight") showImage(currentImage + 1);
   });
 
-  // Prepare the visitor's enquiry for the confirmed company contact channel.
+  // Prepare the visitor's enquiry for the company's confirmed contact channel.
   const form = document.getElementById("quote-form");
   const formNote = document.getElementById("form-note");
 
@@ -171,19 +184,14 @@
 
     if (CONTACT_WHATSAPP.trim()) {
       const number = CONTACT_WHATSAPP.replace(/\D/g, "");
-      window.open(
-        "https://wa.me/" + number + "?text=" + encodeURIComponent(details),
-        "_blank",
-        "noopener,noreferrer"
-      );
+      window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(details), "_blank", "noopener,noreferrer");
       if (formNote) formNote.textContent = "Your WhatsApp enquiry is ready in a new tab. Review it and press Send.";
       return;
     }
 
     if (CONTACT_EMAIL.trim()) {
       const subject = encodeURIComponent("Solar energy enquiry — " + (data.get("name") || "Website visitor"));
-      window.location.href =
-        "mailto:" + CONTACT_EMAIL.trim() + "?subject=" + subject + "&body=" + encodeURIComponent(details);
+      window.location.href = "mailto:" + CONTACT_EMAIL.trim() + "?subject=" + subject + "&body=" + encodeURIComponent(details);
       if (formNote) formNote.textContent = "Your email enquiry is ready. Review it and press Send.";
       return;
     }
