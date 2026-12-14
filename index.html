@@ -56,7 +56,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_zdsw3z.jpg">
+  <link rel="preload" as="image" href="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_zdsw3z.jpg" fetchpriority="high">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/script.js"></script>
@@ -66,8 +66,11 @@
     <main>
       <section class="hero hero-immersive" id="top" aria-labelledby="hero-title">
         <div class="hero-media" aria-hidden="true">
-          <img class="hero-poster" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_zdsw3z.jpg" alt="">
-          <video class="hero-video" id="hero-video" muted playsinline autoplay loop preload="none" poster="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_zdsw3z.jpg"></video>
+          <img class="hero-slide is-active is-zoom-in" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_zdsw3z.jpg" alt="" fetchpriority="high" decoding="async">
+          <img class="hero-slide" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/7a5d6e0f-ec64-4b6c-b35c-50c4bfb785e3_x1uwmb.jpg" alt="" loading="eager" decoding="async">
+          <img class="hero-slide" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.23_PM_1_x5eudk.jpg" alt="" loading="eager" decoding="async">
+          <img class="hero-slide" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662006/WhatsApp_Image_2026-12-07_at_6.38.24_PM_1_mhkbmo.jpg" alt="" loading="eager" decoding="async">
+          <img class="hero-slide" src="https://res.cloudinary.com/dlguuk8lt/image/upload/v1796662005/WhatsApp_Image_2026-12-07_at_6.38.24_PM_2_kc1f6f.jpg" alt="" loading="eager" decoding="async">
           <div class="hero-shade"></div>
         </div>
 
@@ -109,7 +112,7 @@
         </div>
 
         <a class="hero-scroll" href="#intro" aria-label="Scroll to discover"><span></span> SCROLL TO DISCOVER</a>
-        <div class="hero-index">01 <i>/</i> 08</div>
+        <div class="hero-index"><span id="hero-slide-current">01</span> <i>/</i> 05</div>
       </section>
 
       <section class="capability-strip" aria-label="Acs Solar capabilities">
