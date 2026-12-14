@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  // Add the company's destination before launch. WhatsApp must include country code
-  // and digits only (for example, 27XXXXXXXXX). Email is used when WhatsApp is blank.
+  // Add the company's real destination before launch. Keep both blank until confirmed.
+  // WhatsApp uses digits only, including the country code (for example: 27XXXXXXXXX).
   const CONTACT_WHATSAPP = "";
   const CONTACT_EMAIL = "";
 
@@ -27,16 +27,16 @@
 
     nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 800) closeMenu();
+      if (window.innerWidth > 820) closeMenu();
     });
   }
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Reveal content as it enters the viewport, while respecting reduced-motion settings.
+  // Reveal selected content as it enters the viewport.
   const revealTargets = document.querySelectorAll(
-    ".intro-grid, .intro-bottom, .section-heading, .solution-card, .feature-image, .feature-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .faq-intro, .faq-item, .contact-content, .quote-form"
+    ".statement-grid, .statement-foot, .service-row, .field-image, .field-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .priorities-heading, .priority-option, .faq-intro, .faq-item, .contact-side, .quote-form"
   );
 
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -47,7 +47,7 @@
           activeObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
 
     revealTargets.forEach((element) => {
       element.classList.add("reveal");
@@ -55,7 +55,36 @@
     });
   }
 
-  // Give a graceful visual fallback if a supplied project image is unavailable.
+  // A selected power priority is added to the enquiry form, not used to calculate a system.
+  const priorityButtons = Array.from(document.querySelectorAll("[data-priority]"));
+  const requirementsField = document.getElementById("requirements");
+  const propertyField = document.getElementById("property");
+  const priorityFeedback = document.getElementById("priority-feedback");
+
+  priorityButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const selected = button.dataset.priority || "";
+      priorityButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+
+      if (requirementsField) requirementsField.value = selected;
+      if (propertyField && selected.toLowerCase().includes("business")) {
+        propertyField.value = "A business";
+      }
+
+      if (priorityFeedback) {
+        priorityFeedback.textContent = "Added to your enquiry. Complete the form below to continue.";
+      }
+
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Keep a graceful fallback if a project photograph is unavailable.
   document.querySelectorAll("img").forEach((image) => {
     image.addEventListener("error", () => {
       image.classList.add("image-failed");
@@ -64,7 +93,7 @@
     }, { once: true });
   });
 
-  // Project gallery lightbox.
+  // Gallery lightbox with keyboard and button navigation.
   const galleryButtons = Array.from(document.querySelectorAll("[data-full]"));
   const lightbox = document.getElementById("lightbox");
   const lightboxImage = document.getElementById("lightbox-image");
@@ -81,7 +110,9 @@
     lightboxImage.src = selected.dataset.full;
     lightboxImage.alt = selected.querySelector("img")?.alt || "AC Solar project photograph";
     if (lightboxCount) {
-      lightboxCount.textContent = String(currentImage + 1).padStart(2, "0") + " / " + String(galleryButtons.length).padStart(2, "0");
+      lightboxCount.textContent =
+        String(currentImage + 1).padStart(2, "0") + " / " +
+        String(galleryButtons.length).padStart(2, "0");
     }
   };
 
@@ -119,8 +150,7 @@
     if (event.key === "ArrowRight") showImage(currentImage + 1);
   });
 
-  // Build a shareable enquiry. Once AC Solar's WhatsApp number or email is configured,
-  // the same form sends visitors directly to that contact channel.
+  // Prepare the visitor's enquiry for the confirmed company contact channel.
   const form = document.getElementById("quote-form");
   const formNote = document.getElementById("form-note");
 
@@ -141,14 +171,19 @@
 
     if (CONTACT_WHATSAPP.trim()) {
       const number = CONTACT_WHATSAPP.replace(/\D/g, "");
-      window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(details), "_blank", "noopener,noreferrer");
+      window.open(
+        "https://wa.me/" + number + "?text=" + encodeURIComponent(details),
+        "_blank",
+        "noopener,noreferrer"
+      );
       if (formNote) formNote.textContent = "Your WhatsApp enquiry is ready in a new tab. Review it and press Send.";
       return;
     }
 
     if (CONTACT_EMAIL.trim()) {
       const subject = encodeURIComponent("Solar energy enquiry — " + (data.get("name") || "Website visitor"));
-      window.location.href = "mailto:" + CONTACT_EMAIL.trim() + "?subject=" + subject + "&body=" + encodeURIComponent(details);
+      window.location.href =
+        "mailto:" + CONTACT_EMAIL.trim() + "?subject=" + subject + "&body=" + encodeURIComponent(details);
       if (formNote) formNote.textContent = "Your email enquiry is ready. Review it and press Send.";
       return;
     }
