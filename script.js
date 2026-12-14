@@ -1,27 +1,51 @@
 (() => {
   "use strict";
 
-  // Add the approved Acs Solar MP4 URL here when the original clip is available.
-  // Leave blank to use the project photograph poster as a fallback.
-  const HERO_VIDEO_URL = "";
   const CONTACT_WHATSAPP = "";
   const CONTACT_EMAIL = "";
 
-  const heroVideo = document.getElementById("hero-video");
+  // Rotate five supplied project photographs with a slow, alternating zoom.
+  const heroSlides = Array.from(document.querySelectorAll(".hero-slide"));
+  const heroSlideCurrent = document.getElementById("hero-slide-current");
 
-  if (heroVideo && HERO_VIDEO_URL.trim()) {
-    heroVideo.src = HERO_VIDEO_URL.trim();
-    heroVideo.addEventListener("playing", () => heroVideo.classList.add("is-playing"), { once: true });
-    heroVideo.addEventListener("error", () => {
-      heroVideo.classList.remove("is-playing");
-      heroVideo.removeAttribute("src");
-    }, { once: true });
-    const playAttempt = heroVideo.play();
-    if (playAttempt && typeof playAttempt.catch === "function") {
-      playAttempt.catch(() => {
-        // Browsers can block autoplay; the poster remains visible as a fallback.
-      });
-    }
+  if (heroSlides.length > 1) {
+    let activeSlide = 0;
+    let nextMotion = "out";
+    let slideTimer = null;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const showHeroSlide = (nextIndex) => {
+      heroSlides[activeSlide].classList.remove("is-active", "is-zoom-in", "is-zoom-out");
+      activeSlide = nextIndex;
+      heroSlides[activeSlide].classList.add("is-active", "is-zoom-" + nextMotion);
+
+      if (heroSlideCurrent) {
+        heroSlideCurrent.textContent = String(activeSlide + 1).padStart(2, "0");
+      }
+
+      nextMotion = nextMotion === "in" ? "out" : "in";
+    };
+
+    const stopHeroSlideshow = () => {
+      if (slideTimer !== null) {
+        window.clearInterval(slideTimer);
+        slideTimer = null;
+      }
+    };
+
+    const startHeroSlideshow = () => {
+      if (prefersReducedMotion || slideTimer !== null || document.hidden) return;
+      slideTimer = window.setInterval(() => {
+        showHeroSlide((activeSlide + 1) % heroSlides.length);
+      }, 9000);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopHeroSlideshow();
+      else startHeroSlideshow();
+    });
+
+    startHeroSlideshow();
   }
 
   const menuButton = document.querySelector(".menu-toggle");
