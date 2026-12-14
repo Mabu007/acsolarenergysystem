@@ -34,7 +34,7 @@ Then visit `http://localhost:4173`.
 1. Add the company's WhatsApp number or enquiry email in the two configuration constants at the top of `script.js`:
    - `CONTACT_WHATSAPP`: digits only, including country code.
    - `CONTACT_EMAIL`: the address that should receive quote enquiries.
-2. Add a direct, approved MP4 URL to `HERO_VIDEO_URL` in `script.js` to enable the cinematic hero video. The real project photograph remains as the fallback.
+2. The first banner cycles through five supplied project photographs with slow crossfades and alternating zoom-in / zoom-out motion. It respects reduced-motion preferences.
 3. Confirm the company's service areas and add them to the website copy and structured data when verified.
 4. Confirm the exact products and services offered.
 5. Confirm the supplied Cloudinary photographs are approved for public website use.
