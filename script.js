@@ -1,10 +1,52 @@
 (() => {
   "use strict";
 
-  // Add the company's destination before launch. WhatsApp must include country code
-  // and digits only (for example, 27XXXXXXXXX). Email is used when WhatsApp is blank.
   const CONTACT_WHATSAPP = "";
   const CONTACT_EMAIL = "";
+
+  // Rotate five supplied project photographs with a slow, alternating zoom.
+  const heroSlides = Array.from(document.querySelectorAll(".hero-slide"));
+  const heroSlideCurrent = document.getElementById("hero-slide-current");
+
+  if (heroSlides.length > 1) {
+    let activeSlide = 0;
+    let nextMotion = "out";
+    let slideTimer = null;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const showHeroSlide = (nextIndex) => {
+      heroSlides[activeSlide].classList.remove("is-active", "is-zoom-in", "is-zoom-out");
+      activeSlide = nextIndex;
+      heroSlides[activeSlide].classList.add("is-active", "is-zoom-" + nextMotion);
+
+      if (heroSlideCurrent) {
+        heroSlideCurrent.textContent = String(activeSlide + 1).padStart(2, "0");
+      }
+
+      nextMotion = nextMotion === "in" ? "out" : "in";
+    };
+
+    const stopHeroSlideshow = () => {
+      if (slideTimer !== null) {
+        window.clearInterval(slideTimer);
+        slideTimer = null;
+      }
+    };
+
+    const startHeroSlideshow = () => {
+      if (prefersReducedMotion || slideTimer !== null || document.hidden) return;
+      slideTimer = window.setInterval(() => {
+        showHeroSlide((activeSlide + 1) % heroSlides.length);
+      }, 9000);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopHeroSlideshow();
+      else startHeroSlideshow();
+    });
+
+    startHeroSlideshow();
+  }
 
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".primary-nav");
@@ -27,16 +69,15 @@
 
     nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 800) closeMenu();
+      if (window.innerWidth > 820) closeMenu();
     });
   }
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  // Reveal content as it enters the viewport, while respecting reduced-motion settings.
   const revealTargets = document.querySelectorAll(
-    ".intro-grid, .intro-bottom, .section-heading, .solution-card, .feature-image, .feature-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .faq-intro, .faq-item, .contact-content, .quote-form"
+    ".intro-grid, .intro-foot, .service-row, .feature-image, .feature-copy, .projects-heading, .gallery-item, .gallery-thumb, .process-step, .priorities-heading, .priority-option, .faq-intro, .faq-item, .contact-side, .quote-form"
   );
 
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -47,7 +88,7 @@
           activeObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
 
     revealTargets.forEach((element) => {
       element.classList.add("reveal");
@@ -55,7 +96,34 @@
     });
   }
 
-  // Give a graceful visual fallback if a supplied project image is unavailable.
+  // A selected power priority is added to the enquiry form, not used to calculate a system.
+  const priorityButtons = Array.from(document.querySelectorAll("[data-priority]"));
+  const requirementsField = document.getElementById("requirements");
+  const propertyField = document.getElementById("property");
+  const priorityFeedback = document.getElementById("priority-feedback");
+
+  priorityButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const selected = button.dataset.priority || "";
+      priorityButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+
+      if (requirementsField) requirementsField.value = selected;
+      if (propertyField && selected.toLowerCase().includes("business")) {
+        propertyField.value = "A business";
+      }
+      if (priorityFeedback) {
+        priorityFeedback.textContent = "Added to your enquiry. Complete the form below to continue.";
+      }
+
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   document.querySelectorAll("img").forEach((image) => {
     image.addEventListener("error", () => {
       image.classList.add("image-failed");
@@ -64,7 +132,7 @@
     }, { once: true });
   });
 
-  // Project gallery lightbox.
+  // Project lightbox with keyboard and button navigation.
   const galleryButtons = Array.from(document.querySelectorAll("[data-full]"));
   const lightbox = document.getElementById("lightbox");
   const lightboxImage = document.getElementById("lightbox-image");
@@ -79,9 +147,11 @@
     currentImage = (index + galleryButtons.length) % galleryButtons.length;
     const selected = galleryButtons[currentImage];
     lightboxImage.src = selected.dataset.full;
-    lightboxImage.alt = selected.querySelector("img")?.alt || "AC Solar project photograph";
+    lightboxImage.alt = selected.querySelector("img")?.alt || "Acs Solar project photograph";
     if (lightboxCount) {
-      lightboxCount.textContent = String(currentImage + 1).padStart(2, "0") + " / " + String(galleryButtons.length).padStart(2, "0");
+      lightboxCount.textContent =
+        String(currentImage + 1).padStart(2, "0") + " / " +
+        String(galleryButtons.length).padStart(2, "0");
     }
   };
 
@@ -102,9 +172,7 @@
     if (lightboxImage) lightboxImage.removeAttribute("src");
   };
 
-  galleryButtons.forEach((button, index) => {
-    button.addEventListener("click", () => openLightbox(index));
-  });
+  galleryButtons.forEach((button, index) => button.addEventListener("click", () => openLightbox(index)));
   closeButton?.addEventListener("click", closeLightbox);
   previousButton?.addEventListener("click", () => showImage(currentImage - 1));
   nextButton?.addEventListener("click", () => showImage(currentImage + 1));
@@ -119,8 +187,7 @@
     if (event.key === "ArrowRight") showImage(currentImage + 1);
   });
 
-  // Build a shareable enquiry. Once AC Solar's WhatsApp number or email is configured,
-  // the same form sends visitors directly to that contact channel.
+  // Prepare the visitor's enquiry for the company's confirmed contact channel.
   const form = document.getElementById("quote-form");
   const formNote = document.getElementById("form-note");
 
@@ -130,7 +197,7 @@
 
     const data = new FormData(form);
     const details = [
-      "Hello AC Solar Energy Systems, I'd like to enquire about a solar energy system.",
+      "Hello Acs Solar & Energy Systems, I'd like to enquire about a solar energy system.",
       "",
       "Name: " + (data.get("name") || ""),
       "Phone: " + (data.get("phone") || ""),
@@ -155,11 +222,11 @@
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: "AC Solar Energy Systems enquiry", text: details });
+        await navigator.share({ title: "Acs Solar & Energy Systems enquiry", text: details });
         if (formNote) formNote.textContent = "Your enquiry has been shared.";
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(details);
-        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to AC Solar Energy Systems.";
+        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to Acs Solar & Energy Systems.";
       } else {
         const helper = document.createElement("textarea");
         helper.value = details;
@@ -169,11 +236,11 @@
         helper.select();
         document.execCommand("copy");
         helper.remove();
-        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to AC Solar Energy Systems.";
+        if (formNote) formNote.textContent = "Enquiry copied. Paste it into a message to Acs Solar & Energy Systems.";
       }
     } catch (error) {
       if (error.name !== "AbortError" && formNote) {
-        formNote.textContent = "Your enquiry is ready. Copy the details and share them with AC Solar Energy Systems.";
+        formNote.textContent = "Your enquiry is ready. Copy the details and share them with Acs Solar & Energy Systems.";
       }
     }
   });
